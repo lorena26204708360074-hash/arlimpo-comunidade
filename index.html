@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArLimpo-Comunidade – protótipo</title>
+<style>
+:root{
+  --bg:#eef2f4; --surface:#ffffff; --ink:#14212b; --muted:#4a5a66; --line:#c9d3d9;
+  --brand:#16324f; --brand-ink:#ffffff; --focus:#0b5fff; --danger:#a12a1f; --ok:#1f6a3a;
+  --c-fumaca:#4a5a66; --c-poeira:#8a6414; --c-odor:#3f7a4a; --c-queimada:#a8382c; --c-outro:#6b6f8a;
+  --haze1:rgba(22,50,79,.10); --haze2:rgba(22,50,79,.30); --haze3:rgba(22,50,79,.62);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171d; --surface:#18232b; --ink:#e8eef2; --muted:#a9b8c2; --line:#2e3d48;
+    --brand:#9cc4ee; --brand-ink:#0f171d; --focus:#7db0ff; --danger:#ff9a8f; --ok:#7fd49a;
+    --c-fumaca:#9fb0bc; --c-poeira:#d9b45a; --c-odor:#7fc08a; --c-queimada:#f08a7e; --c-outro:#a9acd0;
+    --haze1:rgba(156,196,238,.12); --haze2:rgba(156,196,238,.34); --haze3:rgba(156,196,238,.70);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f171d; --surface:#18232b; --ink:#e8eef2; --muted:#a9b8c2; --line:#2e3d48;
+  --brand:#9cc4ee; --brand-ink:#0f171d; --focus:#7db0ff; --danger:#ff9a8f; --ok:#7fd49a;
+  --c-fumaca:#9fb0bc; --c-poeira:#d9b45a; --c-odor:#7fc08a; --c-queimada:#f08a7e; --c-outro:#a9acd0;
+  --haze1:rgba(156,196,238,.12); --haze2:rgba(156,196,238,.34); --haze3:rgba(156,196,238,.70);
+}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1rem}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-top:1rem;padding-bottom:.5rem}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 .25rem}
+h2{font-size:1.25rem;line-height:1.25;margin:0 0 .75rem}
+h3{font-size:1.05rem;margin:0 0 .5rem}
+.sub{margin:0;color:var(--muted);max-width:60ch}
+nav ul{list-style:none;display:flex;gap:.25rem;margin:.75rem 0 0;padding:0;flex-wrap:wrap}
+nav a{display:inline-block;padding:.65rem 1rem;min-height:44px;border-bottom:3px solid transparent;color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current="page"]{border-bottom-color:var(--brand);color:var(--brand)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.notice{background:var(--haze1);border-left:4px solid var(--brand);padding:.75rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0;max-width:70ch}
+.notice p{margin:.25rem 0}
+main.wrap{padding-top:1.25rem;padding-bottom:3rem}
+section[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1.25rem;margin-bottom:1rem}
+form{max-width:36rem}
+.field{margin-bottom:1.1rem}
+label,legend{display:block;font-weight:600;margin-bottom:.35rem;padding:0}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+fieldset{border:0;padding:0;margin:0 0 1.1rem}
+input[type=date],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:6px;padding:.6rem .7rem;min-height:44px}
+textarea{min-height:5.5rem;resize:vertical}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice span{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.55rem .75rem;border:2px solid var(--line);border-radius:6px;background:var(--surface);font-weight:600}
+.choice input:checked + span{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--haze1)}
+.choice input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
+.dot{width:.9rem;height:.9rem;border-radius:50%;flex:none;background:var(--c-outro)}
+.dot.fumaca{background:var(--c-fumaca)}.dot.poeira{background:var(--c-poeira)}.dot.odor{background:var(--c-odor)}.dot.queimada{background:var(--c-queimada)}
+.haze{width:1.6rem;height:.9rem;border-radius:4px;flex:none;border:1px solid var(--line)}
+.haze.l{background:var(--haze1)}.haze.m{background:var(--haze2)}.haze.f{background:var(--haze3)}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:.6rem 1.1rem;border-radius:6px;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer}
+.btn.sec{background:transparent;color:var(--brand)}
+.btn.danger{border-color:var(--danger);color:var(--danger);background:transparent}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.msg{margin-top:1rem;padding:.75rem 1rem;border-radius:6px;border:1px solid var(--line);max-width:36rem}
+.msg.ok{border-color:var(--ok);color:var(--ok)}.msg.err{border-color:var(--danger);color:var(--danger)}
+.msg:empty{display:none}
+.filters{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.filters .field{margin:0;min-width:12rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;margin-bottom:1rem}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.kpi dt{color:var(--muted);font-size:.9rem;margin:0}
+.kpi dd{margin:.15rem 0 0;font-size:1.6rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(22rem,1fr));gap:1rem}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.6rem;align-items:center;padding:.3rem 0}
+.bars .lab{font-size:.95rem;overflow-wrap:anywhere}
+.bars .track{background:var(--haze1);border-radius:4px;height:1rem;overflow:hidden}
+.bars .fill{display:block;height:100%;border-radius:4px;background:var(--brand)}
+.bars .val{min-width:3rem;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.empty{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:34rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.9rem;color:var(--muted)}
+.small{font-size:.9rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:1rem 0 2rem;color:var(--muted);font-size:.9rem}
+@media (max-width:480px){.bars li{grid-template-columns:6.5rem 1fr auto}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>ArLimpo-Comunidade</h1>
+    <p class="sub">Registre dias de fumaça, poeira ou cheiro forte no seu bairro e veja como os relatos se distribuem no tempo e no território.</p>
+    <nav aria-label="Seções">
+      <ul>
+        <li><a href="#registrar" data-nav="registrar">Registrar relato</a></li>
+        <li><a href="#painel" data-nav="painel">Painel</a></li>
+        <li><a href="#admin" data-nav="admin">Administração</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="conteudo" tabindex="-1">
+
+<section id="registrar" aria-labelledby="t-registrar">
+  <div class="notice" role="note">
+    <p><strong>Antes de começar:</strong> os relatos são feitos pela comunidade. Esta ferramenta não faz diagnóstico, não substitui o atendimento de saúde e não prova qual fonte causou um problema.</p>
+    <p>Em caso de falta de ar forte ou emergência, procure a UPA mais próxima ou ligue 192 (SAMU).</p>
+  </div>
+  <div class="card">
+    <h2 id="t-registrar">Novo relato</h2>
+    <form id="form-relato" novalidate>
+      <div class="field">
+        <label for="f-data">Data aproximada do episódio</label>
+        <input type="date" id="f-data" required aria-describedby="e-data">
+        <span class="hint" id="e-data"></span>
+      </div>
+      <div class="field">
+        <label for="f-setor">Bairro ou setor <span class="hint">Escolha a área, não informe seu endereço.</span></label>
+        <select id="f-setor" required></select>
+      </div>
+      <fieldset>
+        <legend>O que você percebeu?</legend>
+        <div class="choices" id="f-tipos"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Intensidade <span class="hint">Opcional</span></legend>
+        <div class="choices">
+          <div class="choice"><input type="radio" name="intensidade" id="i-0" value="" checked><span id="i-0l">Não informar</span></div>
+          <div class="choice"><input type="radio" name="intensidade" id="i-1" value="leve"><span><i class="haze l" aria-hidden="true"></i>Leve</span></div>
+          <div class="choice"><input type="radio" name="intensidade" id="i-2" value="moderada"><span><i class="haze m" aria-hidden="true"></i>Moderada</span></div>
+          <div class="choice"><input type="radio" name="intensidade" id="i-3" value="forte"><span><i class="haze f" aria-hidden="true"></i>Forte</span></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Alguma criança da casa teve tosse, chiado ou falta de ar nesse dia? <span class="hint">Opcional. Não pedimos nome, idade nem diagnóstico, e a resposta só aparece somada no painel.</span></legend>
+        <div class="choices">
+          <div class="choice"><input type="radio" name="resp" id="r-0" value="nao_informado" checked><span>Prefiro não informar</span></div>
+          <div class="choice"><input type="radio" name="resp" id="r-1" value="nao"><span>Não</span></div>
+          <div class="choice"><input type="radio" name="resp" id="r-2" value="sim"><span>Sim</span></div>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="f-desc">Observação <span class="hint">Opcional, até 280 caracteres. Não escreva nomes, telefones nem endereços.</span></label>
+        <textarea id="f-desc" maxlength="280"></textarea>
+      </div>
+      <div class="field">
+        <label style="font-weight:400"><input type="checkbox" id="f-consent" required> Entendi que este relato é anônimo, será usado de forma agregada e pode ser removido pela administração se tiver dados pessoais.</label>
+      </div>
+      <button class="btn" type="submit">Enviar relato</button>
+      <div id="msg-form" class="msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<section id="painel" aria-labelledby="t-painel" hidden>
+  <h2 id="t-painel">Painel de relatos</h2>
+  <div class="filters">
+    <div class="field"><label for="p-periodo">Período</label>
+      <select id="p-periodo">
+        <option value="7">Últimos 7 dias</option>
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="90">Últimos 90 dias</option>
+        <option value="0">Todo o período</option>
+      </select></div>
+    <div class="field"><label for="p-setor">Bairro ou setor</label><select id="p-setor"></select></div>
+  </div>
+  <p class="small" id="aviso-exemplo" hidden>Os dados de exemplo carregados são fictícios e servem só para demonstrar o painel.</p>
+  <dl class="kpis" id="kpis"></dl>
+  <div class="grid2">
+    <div class="card"><h3>Relatos por tipo de ocorrência</h3><ul class="bars" id="b-tipo"></ul></div>
+    <div class="card"><h3>Relatos por bairro ou setor</h3><ul class="bars" id="b-setor"></ul></div>
+    <div class="card"><h3>Relatos por semana</h3><ul class="bars" id="b-semana"></ul><p class="small">Cada linha é uma semana, começando na segunda-feira indicada.</p></div>
+    <div class="card"><h3>Relatos de sintomas respiratórios infantis</h3><ul class="bars" id="b-resp"></ul>
+      <p class="small">Por privacidade, valores menores que 3 aparecem como "menos de 3".</p></div>
+  </div>
+  <p class="small">Este painel mostra relatos da comunidade, não medições oficiais de qualidade do ar nem registros clínicos. Coincidência entre relatos não prova causa.</p>
+</section>
+
+<section id="admin" aria-labelledby="t-admin" hidden>
+  <h2 id="t-admin">Administração</h2>
+  <div class="notice" role="note">
+    <p>Versão de demonstração: não há login e os dados ficam apenas neste navegador. Em uma versão real, esta área exige autenticação e os dados ficam em um servidor protegido.</p>
+  </div>
+  <div class="card">
+    <h3>Ações</h3>
+    <div class="btn-row">
+      <button class="btn" id="a-export" type="button">Exportar dados agregados (CSV)</button>
+      <button class="btn sec" id="a-demo" type="button">Carregar dados de exemplo</button>
+      <button class="btn sec" id="a-demo-rm" type="button">Remover dados de exemplo</button>
+      <button class="btn danger" id="a-clear" type="button">Apagar todos os relatos</button>
+    </div>
+    <div id="msg-admin" class="msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <h3>Moderação de relatos <span class="small" id="a-count"></span></h3>
+    <div class="table-wrap"><table>
+      <caption class="small" style="text-align:left;padding-bottom:.4rem">Últimos 50 relatos. Remova qualquer relato com dados pessoais.</caption>
+      <thead><tr><th scope="col">Data</th><th scope="col">Setor</th><th scope="col">Tipo</th><th scope="col">Observação</th><th scope="col">Ação</th></tr></thead>
+      <tbody id="a-tbody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap">Protótipo acadêmico (FAETERJ-RIO) – relatos comunitários, sem diagnóstico e sem identificação de crianças ou famílias.</div></footer>
+
+<script>
+(function(){
+"use strict";
+// ---- Configuração: troque os setores pelos bairros reais do território estudado ----
+var SETORES = ["Setor 1","Setor 2","Setor 3","Setor 4","Setor 5","Setor 6"];
+var TIPOS = [
+  {id:"fumaca",label:"Fumaça"},{id:"poeira",label:"Poeira"},
+  {id:"odor",label:"Odor intenso"},{id:"queimada",label:"Queimada"},{id:"outro",label:"Outro"}
+];
+var MIN_GRUPO = 3; // supressão de contagens pequenas (privacidade)
+var KEY = "arlimpo.relatos.v1";
+
+// ---- Armazenamento (localStorage com plano B em memória) ----
+var memoria = [];
+function ler(){
+  try{ var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : []; }
+  catch(e){ return memoria; }
+}
+function gravar(lista){
+  memoria = lista;
+  try{ localStorage.setItem(KEY, JSON.stringify(lista)); }catch(e){}
+}
+
+// ---- Utilidades ----
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n<10?"0":"")+n; }
+function iso(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parse(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function inicioSemana(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); return x; }
+function br(d){ return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }
+function brCurto(d){ return pad(d.getDate())+"/"+pad(d.getMonth()+1); }
+function nomeTipo(id){ for(var i=0;i<TIPOS.length;i++) if(TIPOS[i].id===id) return TIPOS[i].label; return id; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function novoId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function setMsg(el,texto,tipo){ el.textContent=texto; el.className="msg "+(tipo||""); }
+function supr(n){ return (n>0 && n<MIN_GRUPO) ? "menos de "+MIN_GRUPO : String(n); }
+
+// ---- Formulário ----
+function montarFormulario(){
+  var sel=$("f-setor");
+  sel.innerHTML='<option value="">Selecione</option>'+SETORES.map(function(s){return '<option>'+esc(s)+'</option>';}).join("");
+  $("f-tipos").innerHTML=TIPOS.map(function(t,i){
+    return '<div class="choice"><input type="radio" name="tipo" id="t-'+t.id+'" value="'+t.id+'"'+(i===0?" required":"")+'><span><i class="dot '+t.id+'" aria-hidden="true"></i>'+esc(t.label)+'</span></div>';
+  }).join("");
+  var hoje=iso(new Date());
+  $("f-data").value=hoje; $("f-data").max=hoje;
+  var ps=$("p-setor");
+  ps.innerHTML='<option value="">Todos</option>'+SETORES.map(function(s){return '<option>'+esc(s)+'</option>';}).join("");
+}
+function enviar(ev){
+  ev.preventDefault();
+  var msg=$("msg-form"), data=$("f-data").value, setor=$("f-setor").value;
+  var tipoEl=document.querySelector('input[name="tipo"]:checked');
+  var erros=[];
+  if(!data) erros.push("informe a data"); else if(data>iso(new Date())) erros.push("a data não pode estar no futuro");
+  if(!setor) erros.push("escolha o bairro ou setor");
+  if(!tipoEl) erros.push("escolha o que você percebeu");
+  if(!$("f-consent").checked) erros.push("marque a confirmação de privacidade");
+  if(erros.length){ setMsg(msg,"Não foi possível enviar: "+erros.join("; ")+".","err"); return; }
+  var r={
+    id:novoId(), data:data, setor:setor, tipo:tipoEl.value,
+    intensidade:document.querySelector('input[name="intensidade"]:checked').value,
+    resp:document.querySelector('input[name="resp"]:checked').value,
+    descricao:$("f-desc").value.trim().slice(0,280), exemplo:false
+  };
+  var lista=ler(); lista.push(r); gravar(lista);
+  $("form-relato").reset(); $("f-data").value=iso(new Date());
+  setMsg(msg,"Relato enviado. Obrigado por contribuir. Veja o resultado na aba Painel.","ok");
+}
+
+// ---- Painel ----
+function filtrados(){
+  var dias=+$("p-periodo").value, setor=$("p-setor").value, lim=null;
+  if(dias>0){ lim=new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate()-(dias-1)); }
+  return ler().filter(function(r){
+    if(setor && r.setor!==setor) return false;
+    if(lim && parse(r.data)<lim) return false;
+    return true;
+  });
+}
+function contar(lista,fn){ var m={}; lista.forEach(function(r){ var k=fn(r); m[k]=(m[k]||0)+1; }); return m; }
+function barras(id,itens,opts){
+  opts=opts||{}; var el=$(id);
+  var max=Math.max.apply(null,itens.map(function(i){return i.n;}).concat([1]));
+  if(!itens.length || itens.every(function(i){return i.n===0;})){ el.innerHTML='<li class="empty">Nenhum relato para este filtro. Registre um relato ou carregue dados de exemplo na aba Administração.</li>'; el.firstChild.style.display="block"; return; }
+  el.innerHTML=itens.map(function(i){
+    var larg = (opts.suprimir && i.n>0 && i.n<MIN_GRUPO) ? 0 : Math.round(i.n/max*100);
+    var cor = i.cor ? ' style="width:'+larg+'%;background:var(--c-'+i.cor+')"' : ' style="width:'+larg+'%"';
+    var val = opts.suprimir ? supr(i.n) : String(i.n);
+    return '<li><span class="lab">'+esc(i.label)+'</span><span class="track" aria-hidden="true"><span class="fill"'+cor+'></span></span><span class="val">'+esc(val)+'</span></li>';
+  }).join("");
+}
+function painel(){
+  var lista=filtrados(), total=lista.length;
+  var setoresComRegistro=Object.keys(contar(lista,function(r){return r.setor;})).length;
+  var comInt=lista.filter(function(r){return r.intensidade;}).length;
+  var resp=lista.filter(function(r){return r.resp==="sim";}).length;
+  $("kpis").innerHTML=
+    '<div class="kpi"><dt>Relatos no período</dt><dd>'+total+'</dd></div>'+
+    '<div class="kpi"><dt>Bairros ou setores com relato</dt><dd>'+setoresComRegistro+' de '+SETORES.length+'</dd></div>'+
+    '<div class="kpi"><dt>Relatos com intensidade informada</dt><dd>'+(total?Math.round(comInt/total*100):0)+'%</dd></div>'+
+    '<div class="kpi"><dt>Relatos com sintomas respiratórios infantis</dt><dd>'+(resp===0?"0":supr(resp))+'</dd></div>';
+  var porTipo=contar(lista,function(r){return r.tipo;});
+  barras("b-tipo",TIPOS.map(function(t){return {label:t.label,n:porTipo[t.id]||0,cor:t.id};}));
+  var porSetor=contar(lista,function(r){return r.setor;});
+  barras("b-setor",SETORES.map(function(s){return {label:s,n:porSetor[s]||0};}));
+  // últimas 8 semanas (com filtro de setor, sem filtro de período)
+  var setor=$("p-setor").value, base=ler().filter(function(r){return !setor||r.setor===setor;});
+  var ini=inicioSemana(new Date()); ini.setDate(ini.getDate()-7*7);
+  var semanas=[]; for(var k=0;k<8;k++){ var d=new Date(ini); d.setDate(d.getDate()+7*k); semanas.push(d); }
+  var porSem=contar(base,function(r){return iso(inicioSemana(parse(r.data)));});
+  barras("b-semana",semanas.map(function(d){return {label:"Sem. "+brCurto(d),n:porSem[iso(d)]||0};}));
+  var respSetor=contar(lista.filter(function(r){return r.resp==="sim";}),function(r){return r.setor;});
+  barras("b-resp",SETORES.map(function(s){return {label:s,n:respSetor[s]||0};}),{suprimir:true});
+  $("aviso-exemplo").hidden=!ler().some(function(r){return r.exemplo;});
+}
+
+// ---- Administração ----
+function admin(){
+  var lista=ler().slice().sort(function(a,b){return a.data<b.data?1:-1;});
+  $("a-count").textContent="("+lista.length+" no total)";
+  var corpo=lista.slice(0,50).map(function(r){
+    return '<tr><td>'+br(parse(r.data))+'</td><td>'+esc(r.setor)+'</td><td>'+esc(nomeTipo(r.tipo))+(r.exemplo?' <span class="small">(exemplo)</span>':'')+'</td><td>'+(r.descricao?esc(r.descricao):'<span class="small">—</span>')+'</td><td><button class="btn danger" type="button" data-rm="'+esc(r.id)+'" aria-label="Remover relato de '+esc(r.setor)+' em '+br(parse(r.data))+'">Remover</button></td></tr>';
+  }).join("");
+  $("a-tbody").innerHTML=corpo||'<tr><td colspan="5" class="empty">Nenhum relato ainda. Registre um relato ou carregue os dados de exemplo.</td></tr>';
+}
+function exemplo(){
+  var out=[], hoje=new Date(); hoje.setHours(0,0,0,0);
+  var pesos=[5,3,1,2,4,1];
+  for(var i=0;i<70;i++){
+    var d=new Date(hoje); d.setDate(d.getDate()-Math.floor(Math.random()*56));
+    var si=0, sorteio=Math.random()*pesos.reduce(function(a,b){return a+b;},0), acc=0;
+    for(var j=0;j<pesos.length;j++){ acc+=pesos[j]; if(sorteio<=acc){ si=j; break; } }
+    out.push({id:novoId(),data:iso(d),setor:SETORES[si%SETORES.length],
+      tipo:TIPOS[Math.floor(Math.random()*TIPOS.length)].id,
+      intensidade:["","leve","moderada","forte"][Math.floor(Math.random()*4)],
+      resp:Math.random()<0.25?"sim":(Math.random()<0.5?"nao":"nao_informado"),
+      descricao:"",exemplo:true});
+  }
+  return out;
+}
+function csvCel(v){ v=String(v); return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function exportar(){
+  var lista=ler();
+  if(!lista.length){ setMsg($("msg-admin"),"Não há relatos para exportar.","err"); return; }
+  var m={};
+  lista.forEach(function(r){
+    var sem=iso(inicioSemana(parse(r.data))), k=sem+"|"+r.setor+"|"+r.tipo;
+    m[k]=m[k]||{sem:sem,setor:r.setor,tipo:r.tipo,n:0,resp:0}; m[k].n++; if(r.resp==="sim") m[k].resp++;
+  });
+  var linhas=["semana_inicio,setor,tipo,relatos,relatos_com_sintomas_respiratorios"];
+  Object.keys(m).sort().forEach(function(k){
+    var x=m[k];
+    linhas.push([x.sem,x.setor,nomeTipo(x.tipo),x.n,supr(x.resp)].map(csvCel).join(","));
+  });
+  var blob=new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="arlimpo-relatos-agregados.csv";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  setMsg($("msg-admin"),"Arquivo CSV gerado com contagens por semana, setor e tipo, sem textos livres.","ok");
+}
+function acoesAdmin(ev){
+  var rm=ev.target.getAttribute && ev.target.getAttribute("data-rm");
+  if(rm){ gravar(ler().filter(function(r){return r.id!==rm;})); admin(); setMsg($("msg-admin"),"Relato removido.","ok"); return; }
+  var id=ev.target.id;
+  if(id==="a-export") exportar();
+  else if(id==="a-demo"){ gravar(ler().concat(exemplo())); admin(); setMsg($("msg-admin"),"70 relatos fictícios de exemplo foram carregados.","ok"); }
+  else if(id==="a-demo-rm"){ gravar(ler().filter(function(r){return !r.exemplo;})); admin(); setMsg($("msg-admin"),"Dados de exemplo removidos.","ok"); }
+  else if(id==="a-clear"){ if(window.confirm("Apagar todos os relatos deste navegador? Esta ação não pode ser desfeita.")){ gravar([]); admin(); setMsg($("msg-admin"),"Todos os relatos foram apagados.","ok"); } }
+}
+
+// ---- Navegação por hash (#registrar, #painel, #admin) ----
+function rota(){
+  var h=(location.hash||"#registrar").slice(1);
+  if(["registrar","painel","admin"].indexOf(h)<0) h="registrar";
+  ["registrar","painel","admin"].forEach(function(s){ $(s).hidden=(s!==h); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"),function(a){
+    if(a.getAttribute("data-nav")===h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+  if(h==="painel") painel();
+  if(h==="admin") admin();
+  document.title=({registrar:"Registrar relato",painel:"Painel",admin:"Administração"})[h]+" – ArLimpo-Comunidade";
+}
+
+montarFormulario();
+$("form-relato").addEventListener("submit",enviar);
+$("p-periodo").addEventListener("change",painel);
+$("p-setor").addEventListener("change",painel);
+$("admin").addEventListener("click",acoesAdmin);
+window.addEventListener("hashchange",rota);
+rota();
+})();
+</script>
+</body>
+</html>
